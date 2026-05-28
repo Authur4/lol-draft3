@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>LOL 身价选人系统 v2</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Microsoft YaHei','Microsoft YaHei UI','SimHei',sans-serif;background:linear-gradient(135deg,#010A1A 0%,#0A1428 30%,#0D1F3C 60%,#0A1428 100%);background-attachment:fixed;color:#F0E6D2;min-height:100vh}
+body::before{content:'';position:fixed;top:0;left:0;right:0;bottom:0;background:radial-gradient(ellipse at 20% 50%,rgba(200,155,60,0.04) 0%,transparent 50%),radial-gradient(ellipse at 80% 20%,rgba(3,151,171,0.04) 0%,transparent 50%),radial-gradient(ellipse at 50% 80%,rgba(200,16,46,0.04) 0%,transparent 50%);pointer-events:none;z-index:0}
+#app{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:20px}
+.btn{display:inline-block;padding:10px 24px;border:none;border-radius:8px;font-size:14px;font-weight:bold;cursor:pointer;transition:all .2s;text-shadow:0 1px 2px rgba(0,0,0,0.3)}
+.btn:hover{opacity:.9;transform:translateY(-2px);box-shadow:0 4px 15px rgba(0,0,0,0.4)}
+.btn:active{transform:translateY(0);box-shadow:none}
+.btn-gold{background:linear-gradient(135deg,#C89B3C,#A0782A);color:#000}
+.btn-green{background:linear-gradient(135deg,#2DAA5E,#1D8A4E);color:#fff}
+.btn-dark{background:linear-gradient(135deg,#1A2844,#111D35);color:#F0E6D2;border:1px solid #2A3750}
+.btn-red{background:linear-gradient(135deg,#C8102E,#A00D24);color:#fff}
+.btn-blue{background:linear-gradient(135deg,#0397AB,#027585);color:#fff}
+.btn-lg{padding:14px 36px;font-size:16px;border-radius:10px}
+.btn-back{background:transparent;color:#A09B8C;border:1px solid #2A3750;font-size:13px;padding:8px 16px}
+.btn-back:hover{color:#C89B3C;border-color:#C89B3C}
+.btn-sm{padding:6px 14px;font-size:12px}
+.card{background:rgba(17,29,53,0.9);border:1px solid #2A3750;border-radius:12px;padding:20px;margin:12px 0;box-shadow:0 4px 20px rgba(0,0,0,0.3);backdrop-filter:blur(10px)}
+.card-red{border-color:rgba(200,16,46,0.4);background:rgba(30,10,10,0.9)}
+.card-blue{border-color:rgba(3,151,171,0.4);background:rgba(10,20,30,0.9)}
+.input{padding:10px 16px;border:1px solid #2A3750;border-radius:8px;background:#1A2844;color:#F0E6D2;font-size:14px;width:100%;transition:all .2s}
+.input:focus{outline:none;border-color:#C89B3C;box-shadow:0 0 10px rgba(200,155,60,0.2)}
+h1{color:#C89B3C;font-size:26px;margin-bottom:8px;text-shadow:0 2px 8px rgba(200,155,60,0.2)}
+h2{color:#F0E6D2;font-size:18px;margin:10px 0}
+h3{color:#A09B8C;font-size:14px;margin-bottom:15px;font-weight:normal}
+.sub{color:#A09B8C;font-size:12px}
+.row{display:flex;gap:15px;flex-wrap:wrap}
+.col{flex:1;min-width:250px}
+.center{text-align:center}
+.mt{margin-top:15px}
+.mb{margin-bottom:10px}
+.ml{margin-left:8px}
+.header-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}
+.draft-container{display:flex;gap:12px;min-height:400px}
+.team-panel{flex:1;background:rgba(17,29,53,0.9);border:2px solid #2A3750;border-radius:12px;padding:14px;box-shadow:0 4px 20px rgba(0,0,0,0.3)}
+.team-panel.red{border-color:rgba(200,16,46,0.5);background:rgba(30,10,10,0.8)}
+.team-panel.blue{border-color:rgba(3,151,171,0.5);background:rgba(10,20,35,0.8)}
+.pool-panel{flex:1.5;background:rgba(17,29,53,0.9);border:1px solid #2A3750;border-radius:12px;padding:14px;box-shadow:0 4px 20px rgba(0,0,0,0.3)}
+.team-player{padding:7px 10px;margin:4px 0;border-radius:6px;display:flex;justify-content:space-between;align-items:center;background:rgba(26,40,68,0.6)}
+.team-player:hover{background:rgba(26,40,68,0.9)}
+.pool-player{padding:9px 12px;margin:4px 0;border-radius:8px;display:flex;align-items:center;gap:8px;transition:all .15s}
+.pool-player.clickable{cursor:pointer;background:#1A2844;border:1px solid #2A3750}
+.pool-player.clickable:hover{background:#243456;border-color:#C89B3C}
+.pool-player.nope{opacity:.35;cursor:not-allowed;background:#0A0A15}
+.remove-btn{color:#FF4655;font-size:12px;cursor:pointer;padding:3px 8px;border-radius:4px}
+.remove-btn:hover{background:#3A1010;color:#FF6B6B}
+.badge{display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:bold}
+.badge-S{background:linear-gradient(135deg,#3A3500,#2A2500);color:#FFD700;border:1px solid rgba(255,215,0,0.3)}
+.badge-A{background:linear-gradient(135deg,#3A1010,#2A0808);color:#FF6B6B;border:1px solid rgba(255,107,107,0.3)}
+.badge-B{background:linear-gradient(135deg,#0A2030,#081828);color:#4FC3F7;border:1px solid rgba(79,195,247,0.3)}
+.badge-C{background:linear-gradient(135deg,#0A200A,#081A08);color:#81C784;border:1px solid rgba(129,199,132,0.3)}
+.turn-indicator{text-align:center;font-size:16px;font-weight:bold;padding:14px;border-radius:10px;margin:10px 0}
+.turn-mine{background:rgba(45,170,94,0.15);color:#2DAA5E;border:1px solid rgba(45,170,94,0.3);animation:pulse 2s infinite}
+.turn-wait{background:rgba(200,155,60,0.1);color:#C89B3C;border:1px solid rgba(200,155,60,0.2)}
+@keyframes pulse{0%,100%{box-shadow:0 0 5px rgba(45,170,94,0.2)}50%{box-shadow:0 0 20px rgba(45,170,94,0.4)}}
+.error-msg{color:#FF4655;font-size:13px;margin-top:6px}
+.info-msg{color:#2DAA5E;font-size:13px;margin-top:6px}
+.radio-group{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0;justify-content:center}
+.radio-option{padding:10px 24px;border:2px solid #2A3750;border-radius:8px;cursor:pointer;font-size:14px;font-weight:bold;transition:all .2s;background:#1A2844;color:#A09B8C}
+.radio-option:hover{border-color:#C89B3C;color:#F0E6D2}
+.radio-option.sel{border-color:#C89B3C;background:rgba(200,155,60,0.2);color:#C89B3C;box-shadow:0 0 12px rgba(200,155,60,0.2)}
+.leaderboard-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+.leaderboard-table th{background:rgba(200,155,60,0.15);color:#C89B3C;padding:8px 6px;border-bottom:2px solid #2A3750;text-align:center}
+.leaderboard-table td{padding:8px 6px;border-bottom:1px solid #1A2844;text-align:center}
+.leaderboard-table tr:hover{background:rgba(200,155,60,0.05)}
+.rank-gold{color:#FFD700;font-weight:bold}
+.rank-silver{color:#C0C0C0;font-weight:bold}
+.rank-bronze{color:#CD7F32;font-weight:bold}
+.status-bar{display:flex;align-items:center;gap:8px;padding:8px 14px;background:rgba(17,29,53,0.9);border-radius:8px;margin-bottom:15px;font-size:12px;color:#A09B8C}
+.status-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.status-dot.connected{background:#2DAA5E;box-shadow:0 0 6px rgba(45,170,94,0.5)}
+.status-dot.disconnected{background:#FF4655;box-shadow:0 0 6px rgba(255,70,85,0.5)}
+.icon-lg{font-size:64px;text-align:center;margin-bottom:10px}
+.vs-banner{display:flex;align-items:center;justify-content:center;gap:20px;font-size:22px;font-weight:bold;margin:10px 0}
+.copy-btn{cursor:pointer;color:#C89B3C;font-size:12px;margin-left:6px}
+.copy-btn:hover{color:#FFD700}
+.toggle-btn{cursor:pointer;color:#C89B3C;font-size:13px;text-decoration:underline}
+.toggle-btn:hover{color:#FFD700}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var C={"title": "身价选人系统 v2", "login_title": "身价选人系统", "login_sub": "5v5自定义选秀平台", "your_name": "你的昵称", "enter_name": "请输入昵称", "create_room": "创建房间", "join_room": "加入房间", "room_code": "房间码", "enter_code": "请输入房间码", "lobby_title": "房间大厅", "host_label": "房主", "online": "在线玩家", "red_team": "红队", "blue_team": "蓝队", "join_red": "加入红队", "join_blue": "加入蓝队", "leave_team": "离开队伍", "wait_host": "等待房主操作...", "dice_title": "摇骰子决定先后手", "roll_dice": "摇骰子", "rolled": "已摇", "dice_result": "骰子结果", "choose_first": "先选", "draft_title": "选秀进行中", "your_turn": "轮到你选人！", "wait_opp": "等待对方选人...", "pool_title": "待选池", "no_money": "资金不足", "full_hint": "双方队伍已满，请房主确认阵容", "drafting": "选秀中...", "btn_confirm": "确认阵容", "btn_record": "记录比赛结果", "btn_submit": "提交", "match_title": "记录比赛结果", "which_won": "哪个战队获胜？", "format": "赛制", "total_val": "总价", "captain": "队长", "winner_label": "胜者", "per_person": "每人", "total_score": "总分", "back_lobby": "返回大厅", "back": "返回", "people": "人", "leaderboard": "身价排行榜", "rank": "排名", "player": "选手", "tier": "等级", "current_value": "当前身价", "base_value": "基础身价", "adjustment": "涨跌", "matches": "场次", "reset_values": "身价归零重置", "reset_confirm": "确定要重置所有选手身价吗？此操作不可撤销。", "expand": "展开", "collapse": "收起", "saved_title": "比赛结果已保存！", "wait_host_confirm": "等待房主确认...", "copied": "已复制", "copy": "复制房间码", "connected": "已连接", "disconnected": "连接断开", "connecting": "连接中...", "loading": "加载中..."};
+
+var audioCtx=null;
+function initAudio(){if(audioCtx)return;try{audioCtx=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+function playTone(f,d,t){if(!audioCtx)return;try{var o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=t||'sine';o.frequency.setValueAtTime(f,audioCtx.currentTime);g.gain.setValueAtTime(0.1,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+d);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d);}catch(e){}}
+function clickSound(){initAudio();playTone(800,0.1,'sine');}
+function pickSound(){initAudio();playTone(600,0.12,'triangle');playTone(900,0.12,'triangle');}
+function errSound(){initAudio();playTone(200,0.2,'square');}
+function winSound(){initAudio();playTone(523,0.15,'sine');setTimeout(function(){playTone(659,0.15,'sine');},150);setTimeout(function(){playTone(784,0.3,'sine');},300);}
+function diceSound(){initAudio();for(var i=0;i<4;i++){(function(j){setTimeout(function(){playTone(300+Math.random()*300,0.05,'triangle');},j*60);})(i);}}
+
+
+var state={},myName='',ws=null,roomCode='';
+function Q(s){return document.getElementById(s)||document.querySelector(s);}
+function isHost(){return state.host===myName;}
+function updateStatus(c){var s=Q('status');if(!s)return;s.innerHTML='<span class="status-dot '+(c?'connected':'disconnected')+'"></span> '+(c?'已连接':'连接断开');}
+function connect(name,code){
+  myName=name;roomCode=code;
+  ws=new WebSocket((location.protocol==='https:'?'wss':'ws')+'://'+location.host+'/ws/'+code);
+  ws.onopen=function(){ws.send(JSON.stringify({action:'join',name:name}));updateStatus(true);};
+  ws.onclose=function(){updateStatus(false);};
+  ws.onerror=function(){updateStatus(false);};
+  ws.onmessage=function(e){
+    try{var d=JSON.parse(e.data);
+      if(d.type==='state'){state=d.state;renderByPhase();}
+      else if(d.type==='error'){var er=Q('err');if(er)er.textContent=d.msg;errSound();}
+    }catch(ex){}
+  };
+}
+function send(action,data){
+  if(!ws||ws.readyState!==WebSocket.OPEN)return;
+  data=data||{};data.action=action;data.name=myName;ws.send(JSON.stringify(data));
+}
+function backBtn(){if(!isHost())return '';return '<div class="header-bar"><button class="btn btn-back" onclick="clickSound();send(\'back_lobby\')">⬅️ 返回大厅</button></div>';}
+function copyRoomCode(el){navigator.clipboard.writeText(state.code);el.textContent='已复制';setTimeout(function(){el.textContent='复制房间码';},2000);}
+
+
+function renderLB(cid,showToggle){
+  var el=Q(cid);if(!el)return;
+  var pdb=state.players_db||[];
+  if(!pdb.length){el.innerHTML='<p class="sub">加载中...</p>';fetch('/api/leaderboard').then(function(r){return r.json();}).then(function(d){if(d.players){state.players_db=d.players;renderLB(cid,showToggle);}});return;}
+  var sorted=pdb.slice().sort(function(a,b){return b.value-a.value;});
+  var h='';
+  if(showToggle){
+    var lbid=cid+'_lb';
+    h+='<span class="toggle-btn" onclick="var t=Q(\''+lbid+'\');var s=this;if(t.style.display===\'none\'){t.style.display=\'\';s.textContent=\'收起\';}else{t.style.display=\'none\';s.textContent=\'展开\';}">'+(cid.indexOf('lobby')>=0?'收起':'展开')+'</span>';
+    h+='<div id="'+lbid+'">';
+  }
+  h+='<table class="leaderboard-table"><thead><tr><th>排名</th><th>选手</th><th>等级</th><th>当前身价</th><th>基础身价</th><th>涨跌</th><th>场次</th></tr></thead><tbody>';
+  sorted.forEach(function(p,i){
+    var rc='',ricon='';
+    if(i===0){rc='rank-gold';ricon='🥇';}
+    else if(i===1){rc='rank-silver';ricon='🥈';}
+    else if(i===2){rc='rank-bronze';ricon='🥉';}
+    var adj=p.adjustment||0,adjStr=adj>0?'+'+adj:''+adj,adjCol=adj>0?'#2DAA5E':adj<0?'#FF4655':'#A09B8C';
+    h+='<tr><td class="'+rc+'">'+ricon+' '+(i+1)+'</td><td><span class="badge badge-'+p.tier+'">T'+p.tier+'</span> '+p.name+'</td><td>'+p.tier+'</td><td style="color:#C89B3C;font-weight:bold">'+p.value+'</td><td>'+p.base_value+'</td><td style="color:'+adjCol+'">'+adjStr+'</td><td>'+(p.matches||0)+'</td></tr>';
+  });
+  h+='</tbody></table>';
+  if(showToggle)h+='</div>';
+  el.innerHTML=h;
+}
+
+
+function renderLogin(){
+  Q('app').innerHTML='<div class="center" style="margin-top:60px">'+
+    '<div class="icon-lg">⚔️</div>'+
+    '<h1>身价选人系统</h1>'+
+    '<h3>5v5自定义选秀平台</h3>'+
+    '<div class="card" style="max-width:450px;margin:20px auto">'+
+    '<p style="margin-bottom:10px">你的昵称</p>'+
+    '<input class="input mb" id="nin" placeholder="请输入昵称">'+
+    '<div class="row mt"><button class="btn btn-gold col" onclick="doCreate()">⚔️ 创建房间</button></div>'+
+    '<div class="row mt"><input class="input col" id="cin" placeholder="请输入房间码"><button class="btn btn-blue" onclick="doJoin()">加入房间</button></div>'+
+    '<div id="err" class="error-msg mt"></div>'+
+    '</div>'+
+    '<div class="card center" style="max-width:700px;margin:20px auto">'+
+    '<h3>🏆 身价排行榜</h3>'+
+    '<div id="login_lb"></div></div></div>';
+  fetch('/api/leaderboard').then(function(r){return r.json();}).then(function(d){
+    if(d.players){state.players_db=d.players;renderLB('login_lb',false);}
+  });
+}
+function doCreate(){
+  var n=Q('nin').value.trim();
+  if(!n){Q('err').textContent='请输入昵称';errSound();return;}
+  clickSound();
+  fetch('/api/create_room',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({host_name:n})})
+    .then(function(r){return r.json();}).then(function(d){connect(n,d.room_code);});
+}
+function doJoin(){
+  var n=Q('nin').value.trim(),c=Q('cin').value.trim().toUpperCase();
+  if(!n||!c){Q('err').textContent='请输入昵称';errSound();return;}
+  clickSound();connect(n,c);
+}
+
+
+function renderLobby(){
+  var cl=state.client_list||[],rp=state.red_cap||'?',bp=state.blue_cap||'?';
+  var myTeam=null;cl.forEach(function(c){if(c.name===myName)myTeam=c.team;});
+  var h=backBtn()+
+    '<div class="status-bar" id="status">连接中...</div>'+
+    '<h1>⚔️ 房间大厅</h1>'+
+    '<div class="card center">'+
+    '<p>房间码: <strong style="color:#C89B3C;font-size:20px">'+state.code+'</strong> <span class="copy-btn" onclick="copyRoomCode(this)">[复制房间码]</span></p>'+
+    '<p style="color:#A09B8C">房主: <span style="color:#C89B3C">'+state.host+'</span> | 在线玩家: '+cl.length+'</p>'+
+    '</div>'+
+    '<div class="row">'+
+    '<div class="col card card-red center"><h3 style="color:#FF4655">🔴 红队</h3><p style="font-size:18px;font-weight:bold;color:#C89B3C">'+rp+'</p>'+
+    (!myTeam&&state.phase==='lobby'?'<button class="btn btn-red mt" onclick="clickSound();send(\'join_team\',{team:\'red\'})">加入红队</button>':'')+
+    (myTeam==='red'&&state.phase==='lobby'?'<button class="btn btn-dark mt" onclick="clickSound();send(\'leave_team\')">离开队伍</button>':'')+
+    '</div>'+
+    '<div class="col card card-blue center"><h3 style="color:#0AC8B9">🔵 蓝队</h3><p style="font-size:18px;font-weight:bold;color:#C89B3C">'+bp+'</p>'+
+    (!myTeam&&state.phase==='lobby'?'<button class="btn btn-blue mt" onclick="clickSound();send(\'join_team\',{team:\'blue\'})">加入蓝队</button>':'')+
+    (myTeam==='blue'&&state.phase==='lobby'?'<button class="btn btn-dark mt" onclick="clickSound();send(\'leave_team\')">离开队伍</button>':'')+
+    '</div></div>'+
+    '<div class="center mt">'+
+    (isHost()&&rp!=='?'&&bp!=='?'?'<button class="btn btn-gold btn-lg" onclick="clickSound();send(\'start_dice\')">🎲 摇骰子决定先后手</button>':'<p class="sub">等待房主操作...</p>')+
+    '</div>'+
+    '<div class="card" style="margin-top:15px"><h3>🏆 身价排行榜 <span class="toggle-btn" onclick="var t=Q(\'lobby_lb_container\');var s=this;if(t.style.display===\'none\'){t.style.display=\'\';s.textContent=\'收起\';}else{t.style.display=\'none\';s.textContent=\'展开\';}">收起</span></h3>'+
+    '<div id="lobby_lb_container"><div id="lobby_lb"></div>'+
+    (isHost()?'<div class="center mt"><button class="btn btn-red btn-sm" onclick="if(confirm(\'确定要重置所有选手身价吗？此操作不可撤销。\')){clickSound();send(\'reset_values\');}">身价归零重置</button></div>':'')+
+    '</div></div>';
+  Q('app').innerHTML=h;
+  updateStatus(ws&&ws.readyState===WebSocket.OPEN);
+  if(state.players_db)renderLB('lobby_lb',false);
+}
+
+
+function renderDice(){
+  var dr=state.dice_results||{},rp=state.red_cap||'?',bp=state.blue_cap||'?';
+  var myRolled=dr[myName]!==undefined,dw=state.dice_winner;
+  var h=backBtn()+'<h1>🎲 摇骰子决定先后手</h1>'+
+    '<div class="vs-banner"><span style="color:#FF4655">'+rp+'</span><span>VS</span><span style="color:#0AC8B9">'+bp+'</span></div>'+
+    '<div class="row"><div class="col card card-red center"><h3>🔴 红队</h3><p style="font-size:40px">'+(dr[rp]||'?')+'</p></div>'+
+    '<div class="col card card-blue center"><h3>🔵 蓝队</h3><p style="font-size:40px">'+(dr[bp]||'?')+'</p></div></div>'+
+    '<div class="center mt">';
+  if(!myRolled&&(myName===rp||myName===bp)&&!dw){
+    h+='<button class="btn btn-gold btn-lg" onclick="diceSound();send(\'roll_dice\')">🎲 摇骰子</button>';
+  }else if(myRolled&&!dw){
+    h+='<p class="info-msg">已摇 ('+dr[myName]+')</p>';
+  }
+  if(dw){
+    var dwName=dw==='red'?rp:bp,dwColor=dw==='red'?'#FF4655':'#0AC8B9';
+    h+='<p style="font-size:20px;color:'+dwColor+';font-weight:bold;margin-top:10px">'+dwName+' 骰子结果 '+dr[dwName]+'</p>';
+    var isChooser=myName===dwName||isHost();
+    h+='<div class="mt">'+(isChooser?'<button class="btn btn-gold btn-lg" onclick="clickSound();send(\'set_dice_choice\',{choice:\'red\'})">🔴 先选 (红队)</button>':'')+
+      (isChooser?'<button class="btn btn-gold btn-lg ml" onclick="clickSound();send(\'set_dice_choice\',{choice:\'blue\'})">🔵 先选 (蓝队)</button>':'')+
+      (!isChooser?'<p class="sub">等待房主操作...</p>':'')+'</div>';
+  }
+  h+='</div>';
+  Q('app').innerHTML=h;
+}
+
+
+function renderDraft(){
+  var red=state.red_team||[],blue=state.blue_team||[],pool=state.pool||[],pdb=state.players_db||[];
+  var myTeam=state.red_cap===myName?'red':state.blue_cap===myName?'blue':null;
+  var turn=state.turn||'red',myTurn=myTeam===turn;
+  var rBudget=state.red_budget||0,bBudget=state.blue_budget||0,budget=myTeam==='red'?rBudget:bBudget;
+  var bothFull=red.length>=5&&blue.length>=5;
+  function gp(n){return pdb.find(function(p){return p.name===n})||{name:n,tier:'?',value:0};}
+  var h='<h1>⚔️ 选秀进行中</h1>'+
+    '<div class="turn-indicator '+(myTurn?'turn-mine':'turn-wait')+'">'+(myTurn?'轮到你选人！':'等待对方选人...')+' ('+turn.toUpperCase()+')</div>'+
+    '<div class="draft-container">'+
+    '<div class="team-panel red"><h3 style="color:#FF4655;margin-bottom:8px">🔴 红队 ('+(state.red_cap||'?')+') 总价: '+rBudget+'</h3>'+
+    red.map(function(n,i){var p=gp(n);return'<div class="team-player"><span><span class="badge badge-'+p.tier+'">'+(i===0?'👑 队长':'T'+p.tier)+'</span> '+p.name+' ('+p.value+')</span>'+(i>0&&myTeam==='red'&&state.done!==true?'<span class="remove-btn" onclick="clickSound();send(\'unpick\',{team:\'red\',player:\''+p.name+'\'})">x 返回</span>':'')+'</div>';}).join('')+
+    '<p style="font-size:12px;color:#A09B8C">'+red.length+'/5 人</p></div>'+
+    '<div class="pool-panel" id="pp"><h3>⭐ 待选池 ('+pool.length+'人)</h3></div>'+
+    '<div class="team-panel blue"><h3 style="color:#0AC8B9;margin-bottom:8px">🔵 蓝队 ('+(state.blue_cap||'?')+') 总价: '+bBudget+'</h3>'+
+    blue.map(function(n,i){var p=gp(n);return'<div class="team-player"><span><span class="badge badge-'+p.tier+'">'+(i===0?'👑 队长':'T'+p.tier)+'</span> '+p.name+' ('+p.value+')</span>'+(i>0&&myTeam==='blue'&&state.done!==true?'<span class="remove-btn" onclick="clickSound();send(\'unpick\',{team:\'blue\',player:\''+p.name+'\'})">x 返回</span>':'')+'</div>';}).join('')+
+    '<p style="font-size:12px;color:#A09B8C">'+blue.length+'/5 人</p></div></div>'+
+    '<div id="ca" style="margin-top:12px"></div>';
+  Q('app').innerHTML=h;
+  var ph='',sorted=pool.slice().sort(function(a,b){return['S','A','B','C'].indexOf(gp(a).tier)-['S','A','B','C'].indexOf(gp(b).tier);});
+  sorted.forEach(function(name){
+    var p=gp(name),can=budget>=p.value,clickable=can&&myTurn&&!bothFull;
+    ph+='<div class="pool-player '+(clickable?'clickable':'nope')+'"'+(clickable?' onclick="pickSound();send(\'pick\',{player:\''+p.name+'\'})"':'')+
+      '><span class="badge badge-'+p.tier+'">T'+p.tier+'</span> '+p.name+' <span style="color:#C89B3C;font-weight:bold">['+p.value+']</span> '+
+      '<span style="font-size:11px;color:#A09B8C">'+(myTurn?(can?'':'❌ 资金不足'):'⭐ 等待对方选人...')+'</span></div>';
+  });
+  Q('pp').innerHTML+=ph;
+  if(bothFull||red.length>=5&&blue.length>=5){
+    Q('ca').innerHTML='<div class="card center card-red"><p class="info-msg">✅ 双方队伍已满，请房主确认阵容</p>'+(isHost()?'<button class="btn btn-green btn-lg mt" onclick="clickSound();send(\'confirm_teams\')">✅ 确认阵容</button>':'<p class="sub">等待房主确认...</p>')+'</div>';
+  }else{
+    Q('ca').innerHTML='<p class="sub">🔥 选秀中...</p>';
+  }
+}
+
+
+function renderTeams(){
+  var red=state.red_team||[],blue=state.blue_team||[],pdb=state.players_db||[];
+  function gp(n){return pdb.find(function(p){return p.name===n})||{name:n,tier:'?',value:0};}
+  var tr=red.reduce(function(s,n){return s+gp(n).value},0),tb=blue.reduce(function(s,n){return s+gp(n).value},0);
+  Q('app').innerHTML='<h1>🏆 __result_title__</h1><div class="row">'+
+    '<div class="col card card-red"><h3 style="color:#FF4655">🔴 红队 ('+state.red_cap+') 总价: '+tr+'</h3>'+
+    red.map(function(n,i){var p=gp(n);return'<p><span class="badge badge-'+p.tier+'">'+(i===0?'👑 队长':'T'+p.tier)+'</span> '+p.name+' <span style="color:#A09B8C">('+p.value+')</span></p>'}).join('')+'</div>'+
+    '<div class="col card card-blue"><h3 style="color:#0AC8B9">🔵 蓝队 ('+state.blue_cap+') 总价: '+tb+'</h3>'+
+    blue.map(function(n,i){var p=gp(n);return'<p><span class="badge badge-'+p.tier+'">'+(i===0?'👑 队长':'T'+p.tier)+'</span> '+p.name+' <span style="color:#A09B8C">('+p.value+')</span></p>'}).join('')+'</div></div>'+
+    '<div class="center mt">'+(isHost()?'<button class="btn btn-gold btn-lg" onclick="clickSound();send(\'confirm_teams\')">🏆 记录比赛结果</button>':'<p class="sub">等待房主操作...</p>')+'</div>';
+}
+
+function renderMatch(){
+  Q('app').innerHTML=backBtn()+
+    '<h1>🏆 记录比赛结果</h1><div class="card center">'+
+    '<h3>哪个战队获胜？</h3><div class="radio-group" id="mw"></div>'+
+    '<h3 class="mt">赛制</h3><div class="radio-group" id="bo"></div>'+
+    (isHost()?'<button class="btn btn-gold btn-lg mt" onclick="doSaveMatch()">✅ 提交</button>':'<p class="sub mt">等待房主操作...</p>')+'</div>';
+  mkRadio('mw',[{v:'red',t:'🔴 红队 ('+state.red_cap+')'},{v:'blue',t:'🔵 蓝队 ('+state.blue_cap+')'}],'red');
+  mkRadio('bo',[{v:'bo5',t:'BO5'},{v:'bo3',t:'BO3'},{v:'bo1',t:'BO1'}],'bo5');
+}
+function doSaveMatch(){var w=getRadio('mw'),b=getRadio('bo');if(!w||!b){errSound();return}clickSound();send('save_match',{winner:w,bo:b});}
+
+function renderResult(){
+  winSound();
+  var d=state.match_result||{};
+  Q('app').innerHTML='<div class="center" style="margin-top:40px"><div class="icon-lg">🏆</div>'+
+    '<h1>比赛结果已保存！</h1><div class="card center">'+
+    '<p style="font-size:24px;color:#2DAA5E">👑 胜者: '+(d.winner==='red'?'🔴 红队':'🔵 蓝队')+'</p>'+
+    '<p style="font-size:16px;margin-top:12px">赛制: '+(d.bo||'').toUpperCase()+' | 每人 '+String.fromCharCode(0xb1)+d.pp+' | 总分: '+d.td+'</p>'+
+    (isHost()?'<button class="btn btn-gold btn-lg mt" onclick="clickSound();send(\'back_lobby\')">⬅️ 返回大厅</button>':'<p class="sub mt">等待房主操作...</p>')+'</div></div>';
+}
+
+function mkRadio(id,opts,def){
+  var c=Q(id);if(!c)return;c.innerHTML='';
+  opts.forEach(function(o){
+    var d=document.createElement('div');d.className='radio-option'+(o.v===def?' sel':'');d.textContent=o.t;d.dataset.value=o.v;
+    d.onclick=function(){clickSound();c.querySelectorAll('.radio-option').forEach(function(x){x.classList.remove('sel')});d.classList.add('sel')};
+    c.appendChild(d);
+  });
+}
+function getRadio(id){var s=Q(id).querySelector('.radio-option.sel');return s?s.dataset.value:null;}
+
+function renderByPhase(){
+  var p=state.phase||'lobby';
+  if(p==='lobby'||p==='team_select')renderLobby();
+  else if(p==='dice')renderDice();
+  else if(p==='draft')renderDraft();
+  else if(p==='teams')renderTeams();
+  else if(p==='match')renderMatch();
+  else if(p==='result')renderResult();
+  else renderLobby();
+}
+
+renderLogin();
+</script>
+</body>
+</html>
